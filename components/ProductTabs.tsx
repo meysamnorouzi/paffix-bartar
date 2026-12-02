@@ -32,10 +32,14 @@ export default function ProductTabs({ product, related }: ProductTabsProps) {
 
       <TabSection id="specs" className="mt-[120.5px]">
         <PanelRow title="مشخصات">
-          <dl className="-mt-[21px] w-full max-w-[672px] text-[18px] leading-[36px] text-[#111]">
+          <dl className="relative -mt-[21px] w-full max-w-[672px] text-[18px] leading-[36px] text-[#111]">
+            <span
+              aria-hidden="true"
+              className="absolute -right-[11px] -top-[13px] bottom-0 w-[124px] bg-[#F0F1F2]"
+            />
             {product.specs.map((spec, i) => (
               <div key={spec.label} className="grid grid-cols-[137px_1fr]">
-                <dt className="h-[50px] pt-[14px]">{spec.label}</dt>
+                <dt className="relative h-[50px] pt-[14px]">{spec.label}</dt>
                 <dd
                   className={`h-[50px] pt-[14px] ${
                     i < product.specs.length - 1 ? "border-b border-[#f1f1f3]" : ""

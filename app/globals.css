@@ -60,3 +60,10 @@
     transform: translateX(50%);
   }
 }
+
+/* Keep the fixed mobile sales bar from covering the footer. */
+@media (max-width: 767px) {
+  body:has(#mobile-sales-bar) {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}

@@ -14,8 +14,8 @@ export default function FAQ({ items, title = "سوالات متداول" }: FAQP
 
   return (
     <div className="text-right">
-      <h2 className="text-[26px] font-medium leading-[44px] text-[#111] sm:text-[32px] sm:leading-[50px]">{title}</h2>
-      <div className="mt-[6px]">
+      <h2 className="text-[16px] font-medium leading-6 text-black md:text-[32px] md:leading-[50px] md:text-[#111]">{title}</h2>
+      <div className="mt-[18px] flex flex-col gap-2 md:mt-[6px] md:block">
         {items.map((item) => {
           const isOpen = openId === item.id;
           const panelId = `faq-panel-${item.id}`;
@@ -24,15 +24,15 @@ export default function FAQ({ items, title = "سوالات متداول" }: FAQP
               <button
                 type="button"
                 onClick={() => setOpenId(isOpen ? null : item.id)}
-                className="flex min-h-[65px] w-full items-end justify-between gap-5 pb-[8px] pt-4 text-right text-[16px] font-light leading-[28px] sm:pt-0 sm:text-[20px] sm:leading-[32px] text-[#111] transition-colors hover:text-[#1c5df7]"
+                className="flex w-full items-center justify-between gap-5 pb-2 text-right text-[16px] font-light leading-6 text-black md:min-h-[65px] md:items-end md:text-[20px] md:leading-[32px] md:text-[#111] transition-colors hover:text-[#1c5df7]"
                 aria-expanded={isOpen}
                 aria-controls={panelId}
               >
                 <span>{item.question}</span>
                 {isOpen ? (
-                  <Minus className="mb-[3px] h-6 w-6 shrink-0" strokeWidth={2} />
+                  <Minus className="size-[18px] shrink-0 md:mb-[3px] md:size-6" strokeWidth={2} />
                 ) : (
-                  <Plus className="mb-[3px] h-6 w-6 shrink-0" strokeWidth={2} />
+                  <Plus className="size-[18px] shrink-0 md:mb-[3px] md:size-6" strokeWidth={2} />
                 )}
               </button>
               {isOpen && (

@@ -15,6 +15,7 @@ import { ContactInfo, FaqSection } from "@/components/ContactSection";
 import CopyPhone from "@/components/CopyPhone";
 import ProductGallery from "@/components/ProductGallery";
 import ProductTabs from "@/components/ProductTabs";
+import ProductMobileDetails, { MobileSalesBar } from "@/components/ProductMobileDetails";
 import SocialFollow from "@/components/SocialFollow";
 import JsonLd from "@/components/JsonLd";
 import { absoluteUrl } from "@/lib/site";
@@ -88,7 +89,7 @@ export default async function ProductPage({ params }: Props) {
   return (
     <>
       <JsonLd data={productJsonLd(product)} />
-      <div className="mx-auto max-w-[1296px] px-5 pb-[221px] pt-[131px] lg:px-0">
+      <div className="mx-auto max-w-[1296px] px-5 pb-[100px] pt-[70px] md:pt-[131px] md:pb-[195px] lg:px-0">
         <div className="lg:pl-[69px] lg:pr-[56px]">
           <Breadcrumb product={product} />
           <section className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[658px_463px] lg:gap-[50px]">
@@ -97,12 +98,16 @@ export default async function ProductPage({ params }: Props) {
           </section>
         </div>
 
-        <ProductTabs product={product} related={related} />
+        <div className="hidden md:block">
+          <ProductTabs product={product} related={related} />
+        </div>
+        <ProductMobileDetails product={product} related={related} />
       </div>
       <ManufacturingSection />
-      <ContactInfo className="pb-[76px] pt-[135px]" />
+      <ContactInfo className="pb-[55px] pt-[56px] md:pb-[76px] md:pt-[115px]" />
       <SocialFollow />
-      <FaqSection className="pb-[64px] pt-[53px]" />
+      <FaqSection className="py-[65px] md:pb-[64px] md:pt-[53px]" />
+      <MobileSalesBar phone={PHONE} />
     </>
   );
 }

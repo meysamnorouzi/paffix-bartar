@@ -27,7 +27,7 @@ export function MapArtwork({ large = false }: { large?: boolean }) {
   return (
     <div
       className={`relative isolate z-0 w-full overflow-hidden rounded-[12px] bg-[#dfdfdf] ${
-        large ? "h-[390px] md:h-[505px]" : "aspect-[636/361]"
+        large ? "h-[390px] md:h-[505px]" : "h-[296px] rounded-[4px] md:h-auto md:aspect-[636/361] md:rounded-[12px]"
       }`}
     >
       <FactoryMap />
@@ -37,26 +37,29 @@ export function MapArtwork({ large = false }: { large?: boolean }) {
 
 export function ContactInfo({ className = "" }: { className?: string }) {
   return (
-    <section className={`bg-white px-5 lg:px-0 ${className}`}>
+    <section className={`bg-white px-4 md:px-5 lg:px-0 ${className}`}>
       <div
         dir="ltr"
-        className="mx-auto grid max-w-[1296px] items-center gap-14 lg:grid-cols-[636px_1fr] lg:gap-[101px]"
+        className="mx-auto grid max-w-[1296px] items-center gap-[60px] lg:grid-cols-[636px_1fr] lg:gap-[101px]"
       >
-        <MapArtwork />
+        <div className="order-last lg:order-none">
+          <MapArtwork />
+        </div>
         <div dir="rtl" className="text-right lg:pr-[11px]">
-          <h2 className="text-[32px] font-bold leading-[50px] text-[#111]">ارتباط با ما</h2>
-          <dl className="mt-[22px] text-[18px] text-[#111]">
-            <InfoRow label="آدرس کارخانه:" labelClassName="pt-[11px]" className="pb-[11px]">
-              تهران، شهرستان بهارستان، شهر گلستان
-              <br />
-              فلکه دوم خیابان داریوش سلمانی بهارستان ۴ پلاک ۱۰۰
+          <h2 className="text-[24px] font-medium leading-8 tracking-[0.15px] text-black md:text-[32px] md:leading-[48px]">ارتباط با ما</h2>
+          <dl className="mt-[18px] text-[16px] tracking-[0.15px] text-black md:mt-6 md:text-[18px]">
+            <InfoRow label="آدرس کارخانه:" className="pb-[14px]">
+              <span className="flex flex-col gap-2">
+                <span>تهران، شهرستان بهارستان، شهر گلستان</span>
+                <span>فلکه دوم خیابان داریوش سلمانی بهارستان ۴ پلاک ۱۰۰</span>
+              </span>
             </InfoRow>
-            <InfoRow label="تماس:" className="py-[12px]">
+            <InfoRow label="تماس:" className="pb-[14px] pt-[18px]">
               <a href={`tel:${PHONE}`} className="block transition hover:text-[#1c5df7]">
                 {PHONE_FA}
               </a>
             </InfoRow>
-            <InfoRow label="فضای مجازی:" className="items-center pt-[16px]" last>
+            <InfoRow label="فضای مجازی:" className="pt-[18px]" last>
               <span className="flex items-center gap-[18px]">
                 {iconRow.map((social) => (
                   <a
@@ -93,19 +96,19 @@ function InfoRow({
 }) {
   return (
     <div
-      className={`grid grid-cols-[110px_1fr] items-start leading-[35px] sm:grid-cols-[139px_1fr] ${
-        last ? "" : "border-b border-[#e9ebf8]"
+      className={`grid grid-cols-[103px_1fr] items-start font-light leading-6 md:grid-cols-[143px_1fr] md:leading-[28px] ${
+        last ? "" : "border-b border-[#E9EAEC]"
       } ${className}`}
     >
-      <dt className={`font-medium ${labelClassName}`}>{label}</dt>
-      <dd className="font-light text-[#3d3d3d]">{children}</dd>
+      <dt className={labelClassName}>{label}</dt>
+      <dd className="text-[#40444D]">{children}</dd>
     </div>
   );
 }
 
 export function FaqSection({ className = "" }: { className?: string }) {
   return (
-    <section className={`bg-white px-5 lg:px-0 ${className}`}>
+    <section className={`bg-white px-4 md:px-5 lg:px-0 ${className}`}>
       <div className="mx-auto max-w-[1296px]">
         <FAQ items={faq} title="سوالات متداول" />
       </div>

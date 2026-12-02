@@ -9,21 +9,21 @@ const items = [
 
 export default function TopCollections() {
   return (
-    <section className="bg-white pb-[112px] pt-[71px]">
-      <div className="mx-auto max-w-[1296px] px-5 lg:px-0">
-        <div className="mb-[17px] flex items-center justify-between">
-          <h2 className="text-[32px] font-medium leading-[48px] text-[#111]">کالکشن های برتر</h2>
-          <div className="flex items-center gap-[28px] pl-3 text-[#111]">
-            <ArrowRight aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
-            <ArrowLeft aria-hidden="true" className="h-6 w-6" strokeWidth={1.75} />
+    <section className="bg-white pb-[85px] pt-[76px] md:pb-[112px] md:pt-[71px]">
+      <div className="mx-auto max-w-[1296px] px-4 md:px-5 lg:px-0">
+        <div className="mb-[14px] flex items-center justify-between md:mb-[17px]">
+          <h2 className="text-[24px] font-normal leading-8 tracking-[0.15px] text-black md:text-[32px] md:font-medium md:leading-[48px] md:tracking-normal md:text-[#111]">کالکشن های برتر</h2>
+          <div className="flex items-center gap-2 text-[#111] md:gap-[28px] md:pl-3">
+            <ArrowRight aria-hidden="true" className="m-2 size-[18px] md:m-0 md:size-6" strokeWidth={1.75} />
+            <ArrowLeft aria-hidden="true" className="m-2 size-[18px] md:m-0 md:size-6" strokeWidth={1.75} />
           </div>
         </div>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
           {items.map((item) => (
             <Link
               key={item.name}
               href={item.href}
-              className="group relative h-[420px] overflow-hidden rounded-[16px] md:h-[598px]"
+              className="group relative h-[343px] w-[262px] shrink-0 snap-start overflow-hidden rounded-[8px] md:h-[598px] md:w-auto md:rounded-[16px]"
             >
               <Image
                 src={item.src}
@@ -32,7 +32,7 @@ export default function TopCollections() {
                 sizes="(min-width: 768px) 636px, 100vw"
                 className="object-cover transition duration-500 group-hover:scale-105"
               />
-              <span className="absolute bottom-[18px] right-[28px] text-[20px] leading-[32px] text-white">
+              <span className="absolute bottom-0 right-0 py-2 pl-2 pr-[14px] text-[16px] font-medium leading-6 tracking-[0.1px] text-white md:bottom-[18px] md:right-[28px] md:p-0 md:text-[20px] md:font-normal md:leading-[32px] md:tracking-normal">
                 {item.name}
               </span>
             </Link>

@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   return (
     <>
-      <section className="mx-auto max-w-[1296px] px-5 pb-[63px] pt-[105px] lg:px-0">
+      <section className="mx-auto max-w-[1296px] px-5 pb-[63px] pt-[70px] md:pt-[106px] lg:px-0">
         <nav aria-label="مسیر صفحه" className="lg:pr-[47px]">
           <ol className="flex items-center gap-[9px] text-[14.5px] font-light leading-[24px] text-[#6a727f]">
             <li>
@@ -41,7 +41,7 @@ export default function ProductsPage() {
           </ol>
         </nav>
 
-        <div className="relative mt-[23px] h-[220px] overflow-hidden rounded-[16px] bg-[#16337a] md:h-auto md:aspect-[1296/357]">
+        <div className="relative mt-[14px] h-[182px] overflow-hidden rounded-[8px] bg-[#16337a] md:mt-[22px] md:h-auto md:aspect-[1296/357] md:rounded-[16px]">
           <Image
             src="/plp-banner.webp"
             alt="اصالت کالای تضمین‌شده"
@@ -52,18 +52,17 @@ export default function ProductsPage() {
             fetchPriority="high"
             className="object-cover object-[78%_center] md:object-center"
           />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-l from-transparent via-[#0b2350]/40 to-[#0b2350]/90 sm:hidden" />
-          <div className="absolute inset-y-0 left-[4%] flex w-[230px] flex-col items-center justify-center text-white sm:left-[52px] sm:w-[464px] sm:justify-start sm:pt-[110px]">
-            <h1 className="text-[22px] font-bold leading-[50px] sm:text-[33px]">
+          <div className="absolute left-[21px] top-[30px] flex flex-col items-center gap-[30px] text-white md:inset-y-0 md:left-[52px] md:top-0 md:w-[464px] md:gap-0 md:pt-[110px]">
+            <h1 className="text-[18px] font-medium leading-6 tracking-[0.1px] md:text-[33px] md:font-bold md:leading-[50px]">
               اصالت کالا، تضمین‌شده
             </h1>
             <Link
               href="#catalog"
-              className="mt-[4px] flex items-center gap-[10px] text-[16px] font-light leading-[38px] sm:mt-[33px] sm:text-[24px]"
+              className="flex items-center gap-1.5 text-[14px] font-light leading-6 md:mt-[33px] md:gap-[10px] md:text-[24px] md:leading-[38px]"
             >
               از انتخاب تا تحویل!
-              <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-white text-[#16337a]">
-                <ArrowLeft className="h-4 w-4" strokeWidth={2.25} />
+              <span className="grid size-5 place-items-center rounded-full bg-white text-[#16337a] md:size-[26px]">
+                <ArrowLeft className="size-3.5 md:size-4" strokeWidth={2.25} />
               </span>
             </Link>
           </div>
@@ -74,9 +73,9 @@ export default function ProductsPage() {
         </Suspense>
       </section>
       <ManufacturingSection />
-      <ContactInfo className="pb-[80px] pt-[93px]" />
+      <ContactInfo className="pb-[57px] pt-[55px] md:pb-[80px] md:pt-[93px]" />
       <SocialFollow />
-      <FaqSection className="pb-[69px] pt-[58px]" />
+      <FaqSection className="py-[57px] md:pb-[69px] md:pt-[58px]" />
     </>
   );
 }

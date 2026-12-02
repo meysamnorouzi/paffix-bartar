@@ -23,9 +23,9 @@ export default function Home() {
       <FeatureBanner />
       <TopCollections />
       <ManufacturingSection />
-      <ContactInfo className="pb-[154px] pt-[142px]" />
+      <ContactInfo className="pb-[55px] pt-[56px] md:pb-[154px] md:pt-[142px]" />
       <SocialFollow />
-      <FaqSection className="pb-[64px] pt-[53px]" />
+      <FaqSection className="py-[65px] md:pb-[16px] md:pt-[101px]" />
     </>
   );
 }

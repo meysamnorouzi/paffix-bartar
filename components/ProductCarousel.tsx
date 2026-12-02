@@ -35,18 +35,20 @@ export default function ProductCarousel({ products, title, gap = 18 }: ProductCa
     return () => window.removeEventListener("resize", update);
   }, [update]);
 
-  const scroll = (direction: 1 | -1) =>
-    trackRef.current?.scrollBy({
-      left: -direction * (CARD_WIDTH + gap),
-      behavior: "smooth",
-    });
+  const scroll = (direction: 1 | -1) => {
+    const el = trackRef.current;
+    if (!el) return;
+    const card = el.firstElementChild as HTMLElement | null;
+    const step = (card?.offsetWidth ?? CARD_WIDTH) + parseFloat(getComputedStyle(el).columnGap || "0");
+    el.scrollBy({ left: -direction * step, behavior: "smooth" });
+  };
 
   return (
     <div>
       {title ? (
-        <div className="mb-[19px] flex items-center justify-between">
-          <h2 className="pr-[10px] text-[32px] font-medium leading-[48px] text-[#111]">{title}</h2>
-          <div className="flex items-center gap-[28px] pl-3 text-[#111]">
+        <div className="mb-[14px] flex items-center justify-between md:mb-[19px]">
+          <h2 className="text-[24px] font-normal leading-8 tracking-[0.1px] text-black md:pr-[10px] md:text-[32px] md:font-medium md:leading-[48px] md:tracking-normal md:text-[#111]">{title}</h2>
+          <div className="flex items-center gap-2 text-[#111] md:gap-[28px] md:pl-3">
             <button
               type="button"
               aria-label="قبلی"
@@ -54,7 +56,7 @@ export default function ProductCarousel({ products, title, gap = 18 }: ProductCa
               onClick={() => scroll(-1)}
               className="transition hover:text-[#1c5df7] disabled:opacity-40 disabled:hover:text-[#111]"
             >
-              <ArrowRight className="h-6 w-6" strokeWidth={1.75} />
+              <ArrowRight className="m-2 size-[18px] md:m-0 md:size-6" strokeWidth={1.75} />
             </button>
             <button
               type="button"
@@ -63,7 +65,7 @@ export default function ProductCarousel({ products, title, gap = 18 }: ProductCa
               onClick={() => scroll(1)}
               className="transition hover:text-[#1c5df7] disabled:opacity-40 disabled:hover:text-[#111]"
             >
-              <ArrowLeft className="h-6 w-6" strokeWidth={1.75} />
+              <ArrowLeft className="m-2 size-[18px] md:m-0 md:size-6" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -73,31 +75,31 @@ export default function ProductCarousel({ products, title, gap = 18 }: ProductCa
         <div
           ref={trackRef}
           onScroll={update}
-          style={{ gap }}
-          className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={{ "--gap": `${gap}px` } as React.CSSProperties}
+          className="flex gap-3 md:gap-[var(--gap)] snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {products.map((item) => (
             <Link
               key={item.slug}
               href={`/products/${item.slug}`}
-              className="group w-[min(358px,80vw)] shrink-0 snap-start"
+              className="group w-[191px] shrink-0 snap-start pb-[21px] md:w-[358px] md:pb-0"
             >
-              <div className="relative aspect-[358/510] overflow-hidden rounded-t-[16px] bg-[#e5e5e5]">
+              <div className="relative h-[345px] overflow-hidden rounded-t-[8px] bg-[#e5e5e5] shadow-[0px_2px_10px_-8px_rgba(12,12,13,0.4)] md:h-auto md:aspect-[358/510] md:rounded-t-[16px] md:shadow-none">
                 <Image
                   src={getCardImage(item)}
                   alt={item.shortName}
                   fill
-                  sizes="358px"
+                  sizes="(min-width: 768px) 358px, 191px"
                   quality={90}
                   className="object-cover transition duration-500 group-hover:scale-[1.03]"
                 />
-                <span className="absolute left-[22px] top-[15px] text-[16px] font-light leading-[24px] text-[#1c5df7]">
+                <span className="absolute left-0 top-0 px-[18px] pb-1.5 pt-2 text-[14px] leading-5 tracking-[0.1px] text-[#1b5df6] md:left-[22px] md:top-[15px] md:p-0 md:text-[16px] md:font-light md:leading-[24px] md:tracking-normal md:text-[#1c5df7]">
                   {item.tag}
                 </span>
               </div>
-              <div className="mt-[22px] flex items-center justify-between pl-[9px] pr-2 text-[18px] leading-[28px] text-[#111]">
+              <div className="mt-[18px] flex items-center justify-between px-2 text-[16px] leading-6 tracking-[0.1px] text-black md:mt-[22px] md:pl-[9px] md:text-[18px] md:leading-[28px] md:tracking-normal md:text-[#111]">
                 <span>{item.shortName}</span>
-                <ChevronLeft className="h-[18px] w-[18px]" strokeWidth={2} />
+                <ChevronLeft className="size-6 md:size-[18px]" strokeWidth={1.5} />
               </div>
             </Link>
           ))}
