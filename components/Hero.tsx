@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState, type CSSProperties } from "react";
+import SplitWords from "./SplitWords";
 
 type Slide = {
   image: string;
@@ -40,31 +41,29 @@ const slides: Slide[] = [
 const INTERVAL = 6000;
 
 export default function Hero() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    const id = window.setInterval(
-      () => setActive((current) => (current + 1) % slides.length),
-      INTERVAL,
-    );
-    return () => window.clearInterval(id);
-  }, [paused]);
+  const [active, setSlide] = useState(0);
+  // Only the very first slide waits for the intro splash.
+  const [booted, setBooted] = useState(false);
+  const setActive: typeof setSlide = (value) => {
+    setBooted(true);
+    setSlide(value);
+  };
+  // Autoplay is driven by the progress bar's CSS animation (paused on hover),
+  // so the bar and the slide change can never drift apart.
+  const next = () => setActive((c) => (c + 1) % slides.length);
 
   return (
     <section
-      className="relative mx-4 mt-[78px] h-[441px] overflow-hidden rounded-[14px] bg-[#2d2c2b] md:mx-0 md:mt-0 md:h-[560px] md:rounded-none lg:h-[754px]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      className={`hero ${booted ? "[--intro:0ms]" : ""} relative mx-4 mt-[78px] h-[441px] overflow-hidden rounded-[14px] bg-[#2d2c2b] md:mx-0 md:mt-0 md:h-[560px] md:rounded-none lg:h-[754px]`}
+      style={{ "--interval": `${INTERVAL}ms` } as CSSProperties}
       aria-roledescription="carousel"
       aria-label="بنر اصلی"
     >
       {slides.map((slide, index) => (
         <div
           key={slide.image}
-          className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-            index === active ? "opacity-100" : "pointer-events-none opacity-0"
+          className={`hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+            index === active ? "is-active opacity-100" : "pointer-events-none opacity-0"
           }`}
           aria-hidden={index !== active}
         >
@@ -76,7 +75,7 @@ export default function Hero() {
             quality={90}
             loading={index === 0 ? "eager" : "lazy"}
             fetchPriority={index === 0 ? "high" : "auto"}
-            className="object-cover object-[60%_center] lg:object-center"
+            className="hero-image object-cover object-[60%_center] lg:object-center"
           />
 
           <div className="relative mx-auto h-full max-w-[1440px]">
@@ -86,23 +85,45 @@ export default function Hero() {
         </div>
       ))}
 
-      <div className="absolute bottom-3 left-2 z-10 flex items-center gap-2 md:bottom-[34px] md:left-[72px] md:gap-[26px] min-[1440px]:left-[calc(50%-648px)]">
+      <div className="hero-controls absolute bottom-3 left-2 z-10 flex items-center gap-2 md:bottom-[34px] md:left-[72px] md:gap-[26px] min-[1440px]:left-[calc(50%-648px)]">
         <button
           type="button"
           aria-label="اسلاید قبلی"
           onClick={() => setActive((c) => (c - 1 + slides.length) % slides.length)}
-          className="grid size-7 place-items-center rounded-full border border-[rgba(10,112,247,0.09)] bg-[rgba(151,201,219,0.45)] text-white transition hover:bg-[rgba(151,201,219,0.65)] md:size-12"
+          className="grid size-7 place-items-center rounded-full border border-[rgba(10,112,247,0.09)] bg-[rgba(151,201,219,0.45)] text-white backdrop-blur-sm transition duration-300 hover:scale-110 hover:bg-[rgba(151,201,219,0.65)] active:scale-95 md:size-12"
         >
           <ChevronRight className="size-4 md:size-6" strokeWidth={1.5} />
         </button>
         <button
           type="button"
           aria-label="اسلاید بعدی"
-          onClick={() => setActive((c) => (c + 1) % slides.length)}
-          className="grid size-7 place-items-center text-[#C5BFBF] transition hover:text-white md:size-12"
+          onClick={next}
+          className="grid size-7 place-items-center text-[#C5BFBF] transition duration-300 hover:-translate-x-1 hover:text-white active:scale-95 md:size-12"
         >
           <ChevronLeft className="size-4 md:size-6" strokeWidth={1.5} />
         </button>
+        <div dir="rtl" className="flex items-center gap-1.5 md:gap-2">
+          {slides.map((slide, index) => (
+            <button
+              key={slide.image}
+              type="button"
+              aria-label={`اسلاید ${index + 1}`}
+              aria-current={index === active}
+              onClick={() => setActive(index)}
+              className={`relative h-[3px] overflow-hidden rounded-full bg-white/30 transition-[width] duration-500 ease-out md:h-1 ${
+                index === active ? "w-8 md:w-14" : "w-3 hover:bg-white/60 md:w-5"
+              }`}
+            >
+              {index === active ? (
+                <span
+                  key={active}
+                  onAnimationEnd={next}
+                  className="hero-progress absolute inset-0 origin-right rounded-full bg-white"
+                />
+              ) : null}
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -122,10 +143,10 @@ function SlideContent({
     <Link
       href="/products"
       tabIndex={focusable ? 0 : -1}
-      className="flex h-[37px] w-[141px] items-center justify-center gap-2 rounded-full bg-[#315f9b] text-[14px] font-light text-white transition hover:bg-[#2a5288] md:h-[56px] md:w-[188px] md:gap-[16px] md:text-[16px]"
+      className="btn-shine group flex h-[37px] w-[141px] items-center justify-center gap-2 rounded-full bg-[#315f9b] text-[14px] font-light text-white shadow-[0_10px_30px_-10px_rgba(49,95,155,0.8)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#2a5288] hover:shadow-[0_16px_40px_-12px_rgba(49,95,155,0.9)] active:translate-y-0 md:h-[56px] md:w-[188px] md:gap-[16px] md:text-[16px]"
     >
       مشاهده محصول
-      <ArrowLeft className="size-[18px]" strokeWidth={1.75} />
+      <ArrowLeft className="size-[18px] transition-transform duration-300 group-hover:-translate-x-1" strokeWidth={1.75} />
     </Link>
   );
 
@@ -133,9 +154,11 @@ function SlideContent({
     return (
       <div className="absolute left-2 top-[49px] text-right text-[#F0F1F2] md:inset-x-5 md:left-auto md:top-[170px] md:text-white lg:inset-x-auto lg:left-[179px] lg:top-[246px] lg:w-[514px]">
         <Heading className="text-[18px] font-semibold leading-[26px] tracking-[0.1px] md:text-[30px] md:font-medium md:leading-[56px] lg:text-[42.5px]">
-          {slide.title}
+          <SplitWords text={slide.title} wordClassName="hero-word" />
         </Heading>
-        <div className="mt-[23px] flex justify-end md:mt-[76px]">{button}</div>
+        <div className="hero-rise mt-[23px] flex justify-end md:mt-[76px]" style={{ "--d": "750ms" } as CSSProperties}>
+          {button}
+        </div>
       </div>
     );
   }
@@ -147,9 +170,12 @@ function SlideContent({
         left ? "text-white lg:left-[100px] lg:top-[219px]" : "text-[#111] lg:left-[787px] lg:top-[205px]"
       }`}
     >
-      <Heading className="text-[22px] font-bold leading-[34px] md:text-[34px] md:leading-[70px] lg:text-[50px]">{slide.title}</Heading>
+      <Heading className="text-[22px] font-bold leading-[34px] md:text-[34px] md:leading-[70px] lg:text-[50px]">
+        <SplitWords text={slide.title} wordClassName="hero-word" />
+      </Heading>
       <p
-        className={`mt-2 text-[14px] font-light leading-6 md:text-[20px] md:leading-[41px] lg:text-[32px] ${
+        style={{ "--d": "650ms" } as CSSProperties}
+        className={`hero-rise mt-2 text-[14px] font-light leading-6 md:text-[20px] md:leading-[41px] lg:text-[32px] ${
           left ? "md:mt-[18px]" : "md:mt-[24.5px]"
         }`}
       >
@@ -161,7 +187,12 @@ function SlideContent({
           </span>
         ))}
       </p>
-      <div className={left ? "mt-5 md:mt-[44px]" : "mt-5 md:mt-[46.5px]"}>{button}</div>
+      <div
+        style={{ "--d": "850ms" } as CSSProperties}
+        className={`hero-rise ${left ? "mt-5 md:mt-[44px]" : "mt-5 md:mt-[46.5px]"}`}
+      >
+        {button}
+      </div>
     </div>
   );
 }
@@ -179,10 +210,10 @@ function Callouts() {
 function MobileCallouts() {
   return (
     <div aria-hidden="true" className="text-[14px] font-light leading-[18px] tracking-[0.1px] text-[#F0F1F2] md:hidden">
-      <span className="absolute right-[7px] top-[153px]">رویه تمام چرم صادراتی</span>
-      <span className="absolute left-[241px] top-[177px] h-[17px] w-[76px] border-b border-r border-[#C5BFBF]" />
-      <span className="absolute left-[13px] top-[365px]">زیره پیو پی وی سی</span>
-      <span className="absolute left-[120px] top-[373px] h-[15px] w-[67px] border-b border-l border-[#C5BFBF]" />
+      <span className="hero-rise absolute right-[7px] top-[153px]" style={d(1000)}>رویه تمام چرم صادراتی</span>
+      <span className="hero-draw-x absolute left-[241px] top-[177px] h-[17px] w-[76px] origin-right border-b border-r border-[#C5BFBF]" style={d(800)} />
+      <span className="hero-rise absolute left-[13px] top-[365px]" style={d(1200)}>زیره پیو پی وی سی</span>
+      <span className="hero-draw-x absolute left-[120px] top-[373px] h-[15px] w-[67px] origin-left border-b border-l border-[#C5BFBF]" style={d(1000)} />
     </div>
   );
 }
@@ -190,15 +221,20 @@ function MobileCallouts() {
 function DesktopCallouts() {
   return (
     <div aria-hidden="true" className="hidden text-[18px] font-light leading-[28px] text-white lg:block">
-      <span className="absolute right-[149px] top-[254px]">رویه تمام چرم صادراتی</span>
-      <span className="absolute left-[1286px] top-[285px] h-[6px] w-[6px] rounded-full bg-[#7d7c7a]" />
-      <span className="absolute left-[1288px] top-[289px] h-[36px] w-[2px] bg-[#7d7c7a]" />
-      <span className="absolute left-[1008px] top-[323px] h-[2px] w-[282px] bg-[#7d7c7a]" />
+      <span className="hero-rise absolute right-[149px] top-[254px]" style={d(1500)}>رویه تمام چرم صادراتی</span>
+      <span className="hero-pop absolute left-[1286px] top-[285px] h-[6px] w-[6px] rounded-full bg-[#7d7c7a]" style={d(700)} />
+      <span className="hero-draw-y absolute left-[1288px] top-[289px] h-[36px] w-[2px] origin-top bg-[#7d7c7a]" style={d(900)} />
+      <span className="hero-draw-x absolute left-[1008px] top-[323px] h-[2px] w-[282px] origin-right bg-[#7d7c7a]" style={d(1250)} />
 
-      <span className="absolute left-[297px] top-[622px]">زیره پیو پی وی سی</span>
-      <span className="absolute left-[446px] top-[633px] h-[6px] w-[6px] rounded-full bg-[#7d7c7a]" />
-      <span className="absolute left-[448px] top-[637px] h-[37px] w-[2px] bg-[#7d7c7a]" />
-      <span className="absolute left-[448px] top-[672px] h-[2px] w-[328px] bg-[#7d7c7a]" />
+      <span className="hero-rise absolute left-[297px] top-[622px]" style={d(1800)}>زیره پیو پی وی سی</span>
+      <span className="hero-pop absolute left-[446px] top-[633px] h-[6px] w-[6px] rounded-full bg-[#7d7c7a]" style={d(1000)} />
+      <span className="hero-draw-y absolute left-[448px] top-[637px] h-[37px] w-[2px] origin-top bg-[#7d7c7a]" style={d(1200)} />
+      <span className="hero-draw-x absolute left-[448px] top-[672px] h-[2px] w-[328px] origin-left bg-[#7d7c7a]" style={d(1550)} />
     </div>
   );
+}
+
+/** Animation delay for a hero element, in ms. */
+function d(ms: number) {
+  return { "--d": `${ms}ms` } as CSSProperties;
 }

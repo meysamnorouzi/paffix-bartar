@@ -19,8 +19,8 @@ export default function Footer() {
           dir="ltr"
           className="flex flex-col items-center gap-[38px] md:grid md:grid-cols-2 md:items-stretch md:gap-12 lg:grid-cols-[300px_387px_262px_159px] lg:justify-between lg:gap-0"
         >
-          <div className="order-first -mb-5 flex justify-center md:order-none md:mb-0 lg:pt-[62px]">
-            <Link href="/" aria-label="پافیکس برتر">
+          <div data-reveal="zoom" className="order-first -mb-5 flex justify-center md:order-none md:mb-0 lg:pt-[62px]">
+            <Link href="/" aria-label="پافیکس برتر" className="block transition duration-500 hover:scale-105 hover:drop-shadow-[0_0_24px_rgba(151,201,219,0.35)]">
               <Image
                 src="/footer-logo.png"
                 alt="پافیکس برتر"
@@ -31,7 +31,7 @@ export default function Footer() {
             </Link>
           </div>
 
-          <section dir="rtl" className="order-last w-[349px] max-w-full text-center md:order-none md:w-auto">
+          <section dir="rtl" data-reveal="up" style={{ "--i": 3 } as React.CSSProperties} className="order-last w-[349px] max-w-full text-center md:order-none md:w-auto">
             <FooterHeading>آدرس کارخانه</FooterHeading>
             <p className="mt-[18px] text-[14px] font-light leading-7 tracking-[0.15px] text-[#E9EBF8] md:mt-[14px] md:text-[16.5px] md:leading-[35px] md:tracking-normal md:text-white/85">
               تهران، شهرستان بهارستان، شهر گلستان
@@ -40,7 +40,7 @@ export default function Footer() {
             </p>
           </section>
 
-          <section dir="rtl" className="w-[262px] md:w-auto">
+          <section dir="rtl" data-reveal="up" style={{ "--i": 2 } as React.CSSProperties} className="w-[262px] md:w-auto">
             <FooterHeading>راه های ارتباطی</FooterHeading>
             <div className="mt-[18px] text-[14px] font-light leading-6 text-[#E9EBF8] md:mt-[14px] md:text-[16.5px] md:leading-[35px] md:text-white/85">
               <div className="flex items-center justify-between px-[19px] md:pl-[22px]">
@@ -58,7 +58,7 @@ export default function Footer() {
                       href={icon.href}
                       {...external}
                       aria-label={icon.name}
-                      className="transition hover:scale-110"
+                      className="transition duration-300 hover:-translate-y-1 hover:scale-110"
                     >
                       <Image src={icon.iconTransparent} alt="" width={24} height={24} className="h-6 w-6" />
                     </a>
@@ -68,12 +68,15 @@ export default function Footer() {
             </div>
           </section>
 
-          <nav dir="rtl" aria-label="دسترسی ها" className="order-first w-[160px] md:order-none md:w-auto">
+          <nav dir="rtl" aria-label="دسترسی ها" data-reveal="up" style={{ "--i": 1 } as React.CSSProperties} className="order-first w-[160px] md:order-none md:w-auto">
             <FooterHeading>دسترسی ها</FooterHeading>
             <ul className="mx-auto mt-[18px] flex w-[77px] flex-col gap-2 text-[14px] font-light leading-5 tracking-[0.15px] text-[#E9EBF8] md:mx-0 md:mt-[17px] md:block md:w-auto md:pr-[41px] md:text-[16.5px] md:leading-[40px] md:tracking-normal md:text-white/85">
               {links.map((link) => (
                 <li key={link.href}>
-                  <Link className="transition hover:text-white" href={link.href}>
+                  <Link
+                    className="inline-block transition duration-300 hover:-translate-x-1.5 hover:text-white"
+                    href={link.href}
+                  >
                     {link.label}
                   </Link>
                 </li>
@@ -94,7 +97,7 @@ function FooterHeading({ children }: { children: React.ReactNode }) {
   return (
     <>
       <h2 className="text-center text-[16px] font-medium leading-5 tracking-[0.15px] md:text-[18.5px] md:leading-[28px] md:tracking-normal">{children}</h2>
-      <div className="mt-2 h-px w-full bg-white/40 md:mt-[10px]" />
+      <div data-reveal="line" className="mt-2 h-px w-full origin-center bg-white/40 md:mt-[10px]" />
     </>
   );
 }

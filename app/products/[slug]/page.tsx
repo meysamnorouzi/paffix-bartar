@@ -18,6 +18,8 @@ import ProductTabs from "@/components/ProductTabs";
 import ProductMobileDetails, { MobileSalesBar } from "@/components/ProductMobileDetails";
 import SocialFollow from "@/components/SocialFollow";
 import JsonLd from "@/components/JsonLd";
+import SplitWords from "@/components/SplitWords";
+import type { CSSProperties } from "react";
 import { absoluteUrl } from "@/lib/site";
 import { PHONE, external, social } from "@/lib/contact";
 
@@ -91,9 +93,13 @@ export default async function ProductPage({ params }: Props) {
       <JsonLd data={productJsonLd(product)} />
       <div className="mx-auto max-w-[1296px] px-5 pb-[100px] pt-[70px] md:pt-[131px] md:pb-[195px] lg:px-0">
         <div className="lg:pl-[69px] lg:pr-[56px]">
-          <Breadcrumb product={product} />
+          <div data-reveal="fade">
+            <Breadcrumb product={product} />
+          </div>
           <section className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[658px_463px] lg:gap-[50px]">
-            <ProductGallery name={product.name} images={product.gallery} />
+            <div data-reveal="up" className="min-w-0">
+              <ProductGallery name={product.name} images={product.gallery} />
+            </div>
             <ProductSummary product={product} />
           </section>
         </div>
@@ -148,9 +154,11 @@ function Breadcrumb({ product }: { product: Product }) {
 function ProductSummary({ product }: { product: Product }) {
   return (
     <aside className="min-w-0 text-right text-[#111]">
-      <h1 className="text-[20.5px] font-bold leading-[25px]">{product.name}</h1>
+      <h1 data-reveal="words" className="text-[20.5px] font-bold leading-[25px]">
+        <SplitWords text={product.name} />
+      </h1>
 
-      <dl className="mt-[11.5px] text-[18px] font-medium">
+      <dl data-reveal="up" style={{ "--d": "200ms" } as CSSProperties} className="mt-[11.5px] text-[18px] font-medium">
         <div className="flex h-[32px] items-center gap-[7px]">
           <dt>فروش:</dt>
           <dd className="font-normal">{product.saleType}</dd>
@@ -161,7 +169,7 @@ function ProductSummary({ product }: { product: Product }) {
             {product.sizes.map((size) => (
               <span
                 key={size}
-                className="grid h-[41px] w-[41px] place-items-center rounded-[10px] border border-[#e9ebf8] bg-[#fcfdff] text-[16px] font-normal text-[#606672]"
+                className="grid h-[41px] w-[41px] place-items-center rounded-[10px] border border-[#e9ebf8] bg-[#fcfdff] text-[16px] font-normal text-[#606672] transition duration-300 hover:-translate-y-0.5 hover:border-[#1c5df7] hover:text-[#1c5df7]"
               >
                 {size}
               </span>
@@ -175,7 +183,7 @@ function ProductSummary({ product }: { product: Product }) {
         </div>
       </dl>
 
-      <div className="mt-4 rounded-[8px] border border-r-[11px] border-[#1c5df7] bg-[#eaf1fb] px-4 pb-[35px] pt-[22px] text-center lg:pl-9 lg:pr-[33px]">
+      <div data-reveal="zoom" style={{ "--d": "320ms" } as CSSProperties} className="mt-4 rounded-[8px] border border-r-[11px] border-[#1c5df7] bg-[#eaf1fb] px-4 pb-[35px] pt-[22px] text-center lg:pl-9 lg:pr-[33px]">
         <h2 className="text-[16px] font-bold leading-[28px]">ارتباط با فروش</h2>
         <p className="mt-[4px] text-[15.5px] leading-[24px] text-[#3d3d3d]">
           سفارش و استعلام قیمت از طریق پیام رسان ها
@@ -189,11 +197,13 @@ function ProductSummary({ product }: { product: Product }) {
         </div>
       </div>
 
-      <h2 className="mt-[13px] text-[18px] leading-[30px]">ویژگی ها</h2>
+      <h2 data-reveal="up" style={{ "--d": "400ms" } as CSSProperties} className="mt-[13px] text-[18px] leading-[30px]">ویژگی ها</h2>
       <ul className="mt-[8.5px] grid grid-cols-2 gap-2">
-        {product.features.map((feature) => (
+        {product.features.map((feature, i) => (
           <li
             key={feature.label}
+            data-reveal="up"
+            style={{ "--i": i, "--d": "450ms" } as CSSProperties}
             className="flex h-[72px] flex-col rounded-[8px] bg-[#f0f1f3] pl-3 pr-[18px] pt-[7.5px]"
           >
             <span className="text-[18px] leading-[26px]">{feature.label}</span>
@@ -202,7 +212,7 @@ function ProductSummary({ product }: { product: Product }) {
         ))}
       </ul>
 
-      <div className="mt-4 flex items-center justify-center gap-[18px] lg:pr-[13px]">
+      <div data-reveal="fade" style={{ "--d": "700ms" } as CSSProperties} className="mt-4 flex items-center justify-center gap-[18px] lg:pr-[13px]">
         <span aria-hidden="true" className="hidden h-px w-[100px] shrink-0 bg-[#e9ebf8] sm:block" />
         <a
           href="#specs"
@@ -222,10 +232,10 @@ function MessengerLink({ href, label, icon }: { href: string; label: string; ico
     <a
       href={href}
       {...external}
-      className="flex h-[58px] items-center justify-center gap-3 rounded-[8px] bg-white text-[18px] transition hover:shadow-[0_4px_14px_rgba(28,93,247,0.15)]"
+      className="group flex h-[58px] items-center justify-center gap-3 rounded-[8px] bg-white text-[18px] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(28,93,247,0.35)]"
     >
       {label}
-      <Image src={icon} alt="" width={26} height={26} className="h-[26px] w-[26px]" />
+      <Image src={icon} alt="" width={26} height={26} className="h-[26px] w-[26px] transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-12 group-hover:scale-115" />
     </a>
   );
 }

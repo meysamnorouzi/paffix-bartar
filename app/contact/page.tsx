@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronLeft, Clock3, Headphones, MapPin, Phone } from "lucide-react";
 import SocialFollow from "@/components/SocialFollow";
+import SplitWords from "@/components/SplitWords";
+import type { CSSProperties } from "react";
 import FactoryMap from "@/components/FactoryMap";
 import { PHONE, PHONE_FA, external, social } from "@/lib/contact";
 
@@ -52,7 +54,7 @@ export default function ContactPage() {
   return (
     <>
       <section className="mx-auto max-w-[1076px] px-4 pb-[47px] pt-[77px] md:px-5 md:pb-[149px] md:pt-[123px] lg:px-0">
-        <nav aria-label="مسیر صفحه" className="lg:pr-[3px]">
+        <nav aria-label="مسیر صفحه" data-reveal="fade" className="lg:pr-[3px]">
           <ol className="flex items-center gap-1.5 text-[14px] font-light leading-5 text-[#6a727f] md:gap-[9px] md:text-[16.5px] md:leading-[24px]">
             <li>
               <Link href="/" className="transition hover:text-[#184177]">خانه</Link>
@@ -70,12 +72,18 @@ export default function ContactPage() {
 
         <div className="mt-[23px] grid items-start gap-[34px] md:mt-[55.5px] md:gap-12 lg:grid-cols-[1fr_526px] lg:gap-[133px]">
           <div className="text-right">
-            <h1 className="text-[24px] font-medium leading-8 tracking-[0.15px] text-black md:-mt-[8px] md:text-[33px] md:leading-[50px] md:tracking-normal md:text-[#111]">ارتباط با کارخانه</h1>
+            <h1 className="text-[24px] font-medium leading-8 tracking-[0.15px] text-black md:-mt-[8px] md:text-[33px] md:leading-[50px] md:tracking-normal md:text-[#111]" data-reveal="words">
+              <SplitWords text="ارتباط با کارخانه" />
+            </h1>
             <dl className="mt-[14px] divide-y divide-[#e9ebf0] md:mt-[32px]">
               {items.map(({ title, icon: Icon, body, bodyClass }, i) => (
-                <div key={title} className={`mx-auto w-[338px] max-w-full md:w-auto ${i === 0 ? "pb-2 md:pb-[9.5px]" : "pb-2 pt-3 md:pb-[9.5px] md:pt-[10.5px]"}`}>
+                <div
+                  key={title}
+                  data-reveal="right"
+                  style={{ "--i": i + 1 } as CSSProperties}
+                  className={`group mx-auto w-[338px] max-w-full md:w-auto ${i === 0 ? "pb-2 md:pb-[9.5px]" : "pb-2 pt-3 md:pb-[9.5px] md:pt-[10.5px]"}`}>
                   <dt className="-mr-2.5 flex items-center gap-2 text-[18px] leading-[33px] text-black md:mr-0 md:gap-[10px] md:text-[24px] md:leading-[38px] md:text-[#111]">
-                    <Icon className="h-[22px] w-[22px] shrink-0" strokeWidth={1.5} />
+                    <Icon className="h-[22px] w-[22px] shrink-0 transition duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:-rotate-12 group-hover:scale-125 group-hover:text-[#1c5df7]" strokeWidth={1.5} />
                     {title}
                   </dt>
                   <dd className={`mt-1.5 pr-[8px] text-[16px] font-light leading-6 text-[#40444D] md:text-[#3d3d3d] ${bodyClass}`}>{body}</dd>
@@ -83,7 +91,7 @@ export default function ContactPage() {
               ))}
             </dl>
           </div>
-          <div className="relative isolate z-0 h-[296px] overflow-hidden rounded-[4px] bg-[#eceef1] md:h-auto md:aspect-[523/526] md:rounded-[16px]">
+          <div data-reveal="left" style={{ "--d": "200ms" } as CSSProperties} className="relative isolate z-0 h-[296px] overflow-hidden rounded-[4px] bg-[#eceef1] md:h-auto md:aspect-[523/526] md:rounded-[16px]">
             <FactoryMap zoom={17} />
           </div>
         </div>

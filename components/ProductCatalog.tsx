@@ -105,8 +105,15 @@ export default function ProductCatalog({
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-6 md:mt-6 md:grid-cols-3 md:gap-x-6 md:gap-y-[50px] lg:grid-cols-4">
-        {items.map((product) => (
-          <ProductCard key={product.slug} product={product} />
+        {items.map((product, i) => (
+          <div
+            key={product.slug}
+            data-reveal="up"
+            style={{ "--i": i % 4 } as React.CSSProperties}
+            className="min-w-0"
+          >
+            <ProductCard product={product} />
+          </div>
         ))}
       </div>
 
@@ -302,7 +309,7 @@ function Pagination({
 function ProductCard({ product }: { product: Product }) {
   const href = `/products/${product.slug}`;
   return (
-    <article className="flex min-w-0 flex-col items-center gap-2 rounded-[14px] bg-white pb-1.5 text-right shadow-[0px_1px_1px_rgba(135,135,135,0.16)] md:gap-[13px] md:rounded-[16px] md:pb-2">
+    <article className="group flex h-full min-w-0 flex-col items-center gap-2 rounded-[14px] bg-white pb-1.5 text-right shadow-[0px_1px_1px_rgba(135,135,135,0.16)] transition duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:shadow-[0_24px_44px_-20px_rgba(24,65,119,0.35)] md:gap-[13px] md:rounded-[16px] md:pb-2">
       <Link
         href={href}
         className="relative block h-[213px] w-full overflow-hidden rounded-t-[14px] bg-[#ececec] md:h-[335px] md:rounded-t-[16px]"
@@ -313,7 +320,7 @@ function ProductCard({ product }: { product: Product }) {
           fill
           sizes="(min-width: 1024px) 307px, (min-width: 768px) 33vw, 50vw"
           quality={90}
-          className="object-cover transition duration-500 hover:scale-[1.03]"
+          className="object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
         />
       </Link>
       <div className="flex w-full flex-col gap-[14px] px-2 md:gap-4 md:px-[10px]">
@@ -343,7 +350,7 @@ function ProductCard({ product }: { product: Product }) {
         </div>
         <Link
           href={href}
-          className="flex h-8 w-full items-center justify-center gap-2 rounded-full border border-[#F0F1F2] bg-white text-[14px] font-extralight leading-5 tracking-[0.1px] text-[#505660] transition hover:border-[#3D77C2] hover:text-[#3D77C2] md:h-[41px]"
+          className="flex h-8 w-full items-center justify-center gap-2 rounded-full border border-[#F0F1F2] bg-white text-[14px] font-extralight leading-5 tracking-[0.1px] text-[#505660] transition hover:border-[#3D77C2] hover:bg-[#3D77C2] hover:text-white md:h-[41px]"
         >
           <span className="md:hidden">جزئیات</span>
           <span className="hidden md:inline">اطلاعات بیشتر</span>

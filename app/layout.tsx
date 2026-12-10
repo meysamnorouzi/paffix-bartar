@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import JsonLd from "@/components/JsonLd";
+import RevealObserver from "@/components/RevealObserver";
 import {
   OG_IMAGE,
   SITE_DESCRIPTION,
@@ -60,14 +61,37 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
+/**
+ * Runs before first paint. `motion` lets scroll-reveal content start hidden
+ * (dropped again if the app never hydrates); `intro` shows the splash once a session.
+ */
+const motionScript = `(function(){try{
+var d=document.documentElement;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+d.classList.add("motion");
+if(!sessionStorage.getItem("pfx-intro")){sessionStorage.setItem("pfx-intro","1");d.classList.add("intro");}
+setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("motion")},4000);
+}catch(e){}})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fa" dir="rtl" className="h-full">
+    <html lang="fa" dir="rtl" className="h-full" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: motionScript }} />
+      </head>
       <body className="min-h-full flex flex-col font-sans antialiased">
+        <div className="splash" aria-hidden="true">
+          <div className="splash__inner">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/footer-logo.png" alt="" width={225} height={83} className="splash__logo" />
+            <span className="splash__bar" />
+          </div>
+        </div>
+        <RevealObserver />
         <JsonLd data={organizationJsonLd} />
         <JsonLd data={websiteJsonLd} />
         <Header />
