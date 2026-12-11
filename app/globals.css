@@ -71,7 +71,7 @@
 /* ==========================================================================
    Motion system
    - Scroll reveals: add `data-reveal` (up | fade | left | right | zoom | clip |
-     words | line) to an element; components/RevealObserver adds `.is-in`
+     words | line) to an element; components/RevealObserver sets `data-in`
      when it enters the viewport. `--i` staggers siblings, `--d` adds delay.
    - Content is only hidden when the head script added `html.motion`
      (JS on, no reduced-motion preference), so nothing is lost without JS.
@@ -88,13 +88,28 @@ html.intro {
   --intro: 1250ms;
 }
 
+/* Side reveals (data-reveal="left|right") start 56px off-screen; never let
+   them (or anything else) widen the page. `clip` keeps window scrolling and
+   sticky positioning intact; `hidden` is the fallback for older Safari. */
+html,
+body {
+  overflow-x: hidden;
+}
+
+@supports (overflow: clip) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+}
+
 /* ---------- Scroll reveal ---------- */
 
 [data-reveal] {
   --reveal-delay: calc(var(--i, 0) * 90ms + var(--d, 0ms));
 }
 
-html.motion [data-reveal]:not([data-reveal="words"]):not(.is-in) {
+html.motion [data-reveal]:not([data-reveal="words"]):not([data-in]) {
   opacity: 0;
 }
 
@@ -106,38 +121,54 @@ html.motion [data-reveal] {
     clip-path 1.3s var(--ease-in-out) var(--reveal-delay);
 }
 
-html.motion [data-reveal="up"]:not(.is-in),
-html.motion [data-reveal=""]:not(.is-in) {
+html.motion [data-reveal="up"]:not([data-in]),
+html.motion [data-reveal=""]:not([data-in]) {
   transform: translate3d(0, 36px, 0);
   filter: blur(6px);
 }
 
-html.motion [data-reveal="left"]:not(.is-in) {
+html.motion [data-reveal="left"]:not([data-in]) {
   transform: translate3d(-56px, 0, 0);
   filter: blur(6px);
 }
 
-html.motion [data-reveal="right"]:not(.is-in) {
+html.motion [data-reveal="right"]:not([data-in]) {
   transform: translate3d(56px, 0, 0);
   filter: blur(6px);
 }
 
-html.motion [data-reveal="zoom"]:not(.is-in) {
+/* On phones content spans the full width, so a sideways slide would push it
+   past the screen edge (horizontal scroll), so they rise vertically instead. */
+@media (max-width: 767px) {
+  html.motion [data-reveal="left"]:not([data-in]),
+  html.motion [data-reveal="right"]:not([data-in]) {
+    transform: translate3d(0, 36px, 0);
+  }
+}
+
+html.motion [data-reveal="zoom"]:not([data-in]) {
   transform: scale(0.9) translate3d(0, 24px, 0);
   filter: blur(8px);
 }
 
-html.motion [data-reveal="line"]:not(.is-in) {
+html.motion [data-reveal="line"]:not([data-in]) {
   transform: scaleX(0);
 }
 
-/* Image curtain: the frame wipes open while the picture settles from a zoom. */
+/* Image curtain: the frame wipes open while the picture settles from a zoom.
+   The clip sits on the children, never on the observed element itself: Chrome's
+   IntersectionObserver treats a fully clipped target as not intersecting, so
+   clipping the target would keep it hidden forever. */
 html.motion [data-reveal="clip"] {
   opacity: 1 !important;
-  clip-path: inset(0 0 0 0);
 }
 
-html.motion [data-reveal="clip"]:not(.is-in) {
+html.motion [data-reveal="clip"] > * {
+  clip-path: inset(0 0 0 0);
+  transition: clip-path 1.3s var(--ease-in-out) var(--reveal-delay);
+}
+
+html.motion [data-reveal="clip"]:not([data-in]) > * {
   clip-path: inset(100% 0 0 0);
 }
 
@@ -147,7 +178,7 @@ html.motion [data-reveal="clip"] img {
     scale 0.5s ease;
 }
 
-html.motion [data-reveal="clip"]:not(.is-in) img {
+html.motion [data-reveal="clip"]:not([data-in]) img {
   transform: scale(1.3);
 }
 
@@ -170,7 +201,7 @@ html.motion [data-reveal="words"] .w > span {
     opacity 0.8s var(--ease-out) calc(var(--reveal-delay) + var(--w, 0) * 55ms);
 }
 
-html.motion [data-reveal="words"]:not(.is-in) .w > span {
+html.motion [data-reveal="words"]:not([data-in]) .w > span {
   transform: translate3d(0, 110%, 0) rotate(4deg);
   opacity: 0;
 }
@@ -289,6 +320,37 @@ html.intro .splash {
 .nav-link:hover::after,
 .nav-link[aria-current="page"]::after {
   transform: scaleX(1);
+}
+
+/* Mobile drawer: slides in from the right (RTL start) over a dimmed page. */
+.drawer-backdrop {
+  transition: opacity 0.4s var(--ease-out), visibility 0s linear 0.4s;
+}
+
+.drawer-backdrop[data-open="true"] {
+  transition: opacity 0.4s var(--ease-out);
+}
+
+.drawer-panel {
+  transition: transform 0.5s var(--ease-out), visibility 0s linear 0.5s;
+}
+
+.drawer-panel[data-open="true"] {
+  transition: transform 0.5s var(--ease-out);
+}
+
+.drawer-panel[data-open="true"] > * {
+  animation: menu-item-in 0.5s var(--ease-out) calc(120ms + var(--i, 0) * 45ms) both;
+}
+
+.drawer-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s var(--ease-out);
+}
+
+.drawer-collapse[data-open="true"] {
+  grid-template-rows: 1fr;
 }
 
 .menu-in {
@@ -486,6 +548,10 @@ html.intro .splash {
   .header-in,
   .menu-in,
   .menu-in > *,
+  .drawer-backdrop,
+  .drawer-panel,
+  .drawer-panel > *,
+  .drawer-collapse,
   .hero-slide .hero-image,
   .hero-slide .hero-word,
   .hero-slide .hero-rise,

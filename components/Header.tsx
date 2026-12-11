@@ -4,13 +4,19 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 
 const links = [
   { href: "/", label: "خانه" },
   { href: "/products", label: "محصولات" },
   { href: "/about", label: "درباره ما" },
   { href: "/contact", label: "ارتباط با ما" },
+];
+
+const productCategories = [
+  { href: "/products/?category=women", label: "زنانه" },
+  { href: "/products/?category=men", label: "مردانه" },
+  { href: "/products/?category=sport", label: "ست مردانه و زنانه" },
 ];
 
 export default function Header() {
@@ -21,6 +27,28 @@ export default function Header() {
   const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const progressRef = useRef<HTMLDivElement>(null);
+  // Close the drawer whenever the route changes (links, back/forward).
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setOpen(false);
+  }
+
+  // While the drawer is open: lock page scroll and close on Escape.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const previous = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
   // Hide while scrolling down, reveal on the way up; track page progress.
   useEffect(() => {
@@ -99,23 +127,125 @@ export default function Header() {
           />
         </Link>
 
-        {open ? (
-          <nav className="menu-in absolute inset-x-0 top-[49px] flex flex-col gap-1 border-t border-[#F0F1F2] bg-white px-4 py-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] md:hidden">
-            {links.map((link, i) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                style={{ "--i": i } as CSSProperties}
-                className="rounded-lg px-3 py-2.5 text-[14px] text-[#222] transition-colors hover:bg-[#f4f7fb]"
-              >
-                {link.label}
-              </Link>
-            ))}
-          </nav>
-        ) : null}
       </div>
     </header>
+    <MobileDrawer open={open} pathname={pathname} onClose={() => setOpen(false)} />
     </>
+  );
+}
+
+function MobileDrawer({
+  open,
+  pathname,
+  onClose,
+}: {
+  open: boolean;
+  pathname: string;
+  onClose: () => void;
+}) {
+  const [productsOpen, setProductsOpen] = useState(true);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const rowClass = "flex h-[38px] items-center text-[16px] leading-6 text-black transition-colors hover:text-[#1c5df7]";
+
+  // FAQ lives on most pages: scroll to it in place, otherwise go to the home page's.
+  const goToFaq = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    const faq = document.getElementById("faq");
+    onClose();
+    if (!faq) return;
+    event.preventDefault();
+    requestAnimationFrame(() => faq.scrollIntoView({ behavior: "smooth" }));
+  };
+
+  // The fixed, viewport-sized clip box keeps the off-screen panel from
+  // widening the page (mobile browsers let you pan to fixed overflow).
+  return (
+    <div className={`fixed inset-0 z-[70] overflow-hidden md:hidden ${open ? "" : "pointer-events-none"}`}>
+      <div
+        aria-hidden="true"
+        data-open={open}
+        onClick={onClose}
+        className={`drawer-backdrop absolute inset-0 bg-black/30 ${
+          open ? "visible opacity-100" : "invisible opacity-0"
+        }`}
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="منوی اصلی"
+        inert={!open}
+        data-open={open}
+        className={`drawer-panel absolute inset-y-0 right-0 flex w-[65%] min-w-[248px] max-w-[320px] flex-col overflow-y-auto overscroll-contain bg-white pb-8 pl-[31px] pr-[22px] pt-[26px] shadow-[-12px_0_40px_rgba(0,0,0,0.12)] ${
+          open ? "visible translate-x-0" : "invisible translate-x-full"
+        }`}
+      >
+        <Link href="/" aria-label="پافیکس برتر" onClick={onClose} className="mx-auto" style={{ "--i": 0 } as CSSProperties}>
+          <Image src="/eye/logo.png" alt="پافیکس برتر" width={83} height={50} className="h-[42px] w-[69px] object-contain" />
+        </Link>
+
+        <nav className="mt-[18px] flex flex-col" style={{ "--i": 1 } as CSSProperties}>
+          <Link href="/" onClick={onClose} aria-current={isActive("/") ? "page" : undefined} className={rowClass}>
+            خانه
+          </Link>
+
+          <div className={`flex h-[38px] items-center justify-between transition-colors duration-300 ${productsOpen ? "border-b border-[#E9EBEF]" : ""}`}>
+            <Link
+              href="/products/"
+              onClick={onClose}
+              aria-current={isActive("/products") ? "page" : undefined}
+              className={rowClass}
+            >
+              محصولات
+            </Link>
+            <button
+              type="button"
+              aria-label={productsOpen ? "بستن دسته‌بندی‌ها" : "نمایش دسته‌بندی‌ها"}
+              aria-expanded={productsOpen}
+              aria-controls="drawer-categories"
+              onClick={() => setProductsOpen((value) => !value)}
+              className="-ml-2 grid size-9 place-items-center text-black"
+            >
+              <ChevronDown
+                className={`size-[18px] transition-transform duration-300 ${productsOpen ? "rotate-180" : ""}`}
+                strokeWidth={1.75}
+              />
+            </button>
+          </div>
+          <div id="drawer-categories" data-open={productsOpen} className="drawer-collapse">
+            <ul className="flex flex-col overflow-hidden">
+              {productCategories.map((category, i) => (
+                <li key={category.href} className={i === 0 ? "pt-[10px]" : i === productCategories.length - 1 ? "pb-[7px]" : ""}>
+                  <Link
+                    href={category.href}
+                    onClick={onClose}
+                    tabIndex={productsOpen ? undefined : -1}
+                    className="flex h-[26px] items-center text-[14px] leading-6 text-[#4D4D4D] transition-colors hover:text-[#1c5df7]"
+                  >
+                    {category.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {links.slice(2).map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              onClick={onClose}
+              aria-current={isActive(link.href) ? "page" : undefined}
+              className={rowClass}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-[6px] mt-[14px] border-t border-[#E9EBEF] pt-[7px]" style={{ "--i": 2 } as CSSProperties}>
+          <Link href="/#faq" onClick={goToFaq} className={rowClass}>
+            سوالات متداول
+          </Link>
+        </div>
+      </aside>
+    </div>
   );
 }

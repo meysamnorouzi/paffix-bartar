@@ -12,6 +12,9 @@ const PAGE_SIZE = 12;
 
 /** Catalog order as presented in the design. */
 const catalogOrder = [
+  "nike-moto",
+  "hermes",
+  "polo",
   "nike-v2k",
   "nike-v5k",
   "nike-sb",
@@ -91,7 +94,7 @@ export default function ProductCatalog({
                 key={filter.label}
                 href={buildHref(filter.category, 1, sort)}
                 aria-current={active ? "page" : undefined}
-                className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-[54px] border px-[14px] text-[16px] font-extralight leading-5 tracking-[0.1px] transition md:h-[60px] md:px-6 md:text-[24px] md:leading-8 ${
+                className={`flex h-9 shrink-0 items-center whitespace-nowrap rounded-[54px] border px-[14px] text-[14px] font-extralight leading-5 tracking-[0.1px] transition md:h-[48px] md:px-5 md:text-[18px] md:leading-7 ${
                   active
                     ? "border-[#3D77C2] bg-[#EAF1FA] text-[#25282D]"
                     : "border-[#F0F1F2] bg-white text-[#6B7280] hover:border-[#3D77C2]"
@@ -173,16 +176,16 @@ function SortControl({ category, sort }: { category?: string; sort: Sort }) {
         aria-expanded={open}
         aria-label="مرتب سازی"
         onClick={() => setOpen((v) => !v)}
-        className={`flex h-9 w-10 items-center justify-center rounded-[54px] border transition md:h-[60px] md:w-auto md:gap-2 md:px-6 ${
+        className={`flex h-9 w-10 items-center justify-center rounded-[54px] border transition md:h-[48px] md:w-auto md:gap-2 md:px-5 ${
           open
             ? "border-[#3D77C2] bg-[#EAF1FA]"
             : "border-[#3D77C2] bg-[#EAF1FA] md:border-[#F0F1F2] md:bg-white md:hover:border-[#3D77C2]"
         }`}
       >
-        <span className="hidden text-[24px] font-extralight leading-8 tracking-[0.1px] text-[#30333A] md:inline">
+        <span className="hidden text-[18px] font-extralight leading-7 tracking-[0.1px] text-[#30333A] md:inline">
           مرتب سازی
         </span>
-        <SortIcon className="size-6 shrink-0 md:size-8" />
+        <SortIcon className="size-5 shrink-0 md:size-6" />
       </button>
 
       {open ? (
@@ -190,7 +193,7 @@ function SortControl({ category, sort }: { category?: string; sort: Sort }) {
           {/* Desktop dropdown */}
           <ul
             role="menu"
-            className="absolute left-0 top-[calc(100%+8px)] z-30 hidden w-[190px] flex-col items-start gap-[14px] rounded-[8px] border border-[#F0F1F2] bg-white px-7 pb-[14px] pt-[18px] text-[20px] font-light leading-8 text-black shadow-[0_4px_16px_rgba(0,0,0,0.06)] md:flex"
+            className="absolute left-0 top-[calc(100%+8px)] z-30 hidden w-[170px] flex-col items-start gap-3 rounded-[8px] border border-[#F0F1F2] bg-white px-6 pb-3 pt-4 text-[16px] font-light leading-6 text-black shadow-[0_4px_16px_rgba(0,0,0,0.06)] md:flex"
           >
             {sortOptions.map((o) => (
               <li key={o.value}>
@@ -222,7 +225,7 @@ function SortControl({ category, sort }: { category?: string; sort: Sort }) {
             >
               <span aria-hidden="true" className="h-0.5 w-12 rounded-full bg-[#E9EAEC]" />
               <div className="mt-[14px] flex w-full flex-col items-start gap-3">
-                <p className="text-[18px] font-normal leading-[27px] text-black">مرتب سازی براساس</p>
+                <p className="text-[16px] font-normal leading-6 text-black">مرتب سازی براساس</p>
                 <div role="radiogroup" className="flex flex-col items-start gap-2">
                   {sortOptions.map((o) => {
                     const checked = sort === o.value;
@@ -233,7 +236,7 @@ function SortControl({ category, sort }: { category?: string; sort: Sort }) {
                         role="radio"
                         aria-checked={checked}
                         onClick={() => choose(o.value)}
-                        className="flex items-center gap-2 text-[16px] font-light leading-5 text-[#30333A]"
+                        className="flex items-center gap-2 text-[14px] font-light leading-5 text-[#30333A]"
                       >
                         <span
                           aria-hidden="true"

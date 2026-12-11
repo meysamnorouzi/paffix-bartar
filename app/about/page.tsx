@@ -98,7 +98,7 @@ export default function AboutPage() {
             <SplitWords text="چرا ما؟" />
           </h2>
           <p data-reveal="up" style={{ "--d": "200ms" } as CSSProperties} className="mt-2 text-[16px] leading-6 text-black md:mt-[7px] md:text-[17.5px] md:leading-[28px] md:text-[#111]">همراه قدم‌های مطمئن شما هستیم.</p>
-          <ul className="mx-auto mt-[18px] grid w-fit grid-cols-[167px_167px] gap-x-6 gap-y-[18px] md:mt-[34px] md:w-auto md:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:gap-[66px]">
+          <ul className="mx-auto mt-[18px] grid w-full max-w-[358px] grid-cols-[repeat(2,minmax(0,167px))] justify-center gap-x-6 gap-y-[18px] md:mt-[34px] md:w-auto md:max-w-none md:grid-cols-2 md:gap-5 lg:grid-cols-4 lg:gap-[66px]">
             {reasons.map((item, i) => (
               <li
                 key={item.title}

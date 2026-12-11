@@ -44,7 +44,7 @@ export default function ProductMobileDetails({
   return (
     <div className="-mx-5 mt-10 text-[#000] md:hidden">
       <nav aria-label="اطلاعات محصول" className="border-b border-[#E9EAEC]">
-        <ul className="flex justify-center gap-11 px-4">
+        <ul className="flex justify-center gap-6 px-4 min-[375px]:gap-11">
           {tabs.map((tab) => (
             <li key={tab.id}>
               <a

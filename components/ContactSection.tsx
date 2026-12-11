@@ -115,7 +115,7 @@ function InfoRow({
 
 export function FaqSection({ className = "" }: { className?: string }) {
   return (
-    <section className={`bg-white px-4 md:px-5 lg:px-0 ${className}`}>
+    <section id="faq" className={`scroll-mt-[72px] bg-white px-4 md:scroll-mt-[100px] md:px-5 lg:px-0 ${className}`}>
       <div className="mx-auto max-w-[1296px]">
         <FAQ items={faq} title="سوالات متداول" />
       </div>

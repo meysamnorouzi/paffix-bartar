@@ -8,22 +8,32 @@ import SplitWords from "./SplitWords";
 
 type Slide = {
   image: string;
+  /** Portrait art-directed crop (680x882) served below md: the whole shoe, centered. */
+  mobileImage: string;
+  /** Tablet (md) object-position keeping the whole shoe in frame. */
+  mdPosition: string;
   alt: string;
   title: string;
   /** Lines of the subtitle; each entry renders on its own line on desktop. */
   subtitle?: string[];
   variant: "feature" | "centerLeft" | "centerRight";
+  /** Desktop (lg) overrides for centered variants: content box position and button gap. */
+  lg?: { box: string; button: string };
 };
 
 const slides: Slide[] = [
   {
     image: "/hero/ecco.webp",
+    mobileImage: "/hero/ecco-mobile.webp",
+    mdPosition: "75% center",
     alt: "کفش چرمی مشکی پافیکس برتر",
     title: "برای سال ها، نه برای یک فصل",
     variant: "feature",
   },
   {
     image: "/hero/nike-sb.webp",
+    mobileImage: "/hero/nike-sb-mobile.webp",
+    mdPosition: "85% center",
     alt: "کفش نایک اس بی پافیکس برتر",
     title: "اصالت، امضای ما",
     subtitle: ["هر محصول، بازتاب تعهد ما به کیفیت است."],
@@ -31,10 +41,22 @@ const slides: Slide[] = [
   },
   {
     image: "/hero/alo.webp",
+    mobileImage: "/hero/alo-mobile.webp",
+    mdPosition: "20% center",
     alt: "کفش لژدار alo پافیکس برتر",
     title: "کیفیت، اتفاقی نیست",
     subtitle: ["هر انتخاب، نتیجه‌ی دقت در جزئیاتی‌ست که", "برای ما اهمیت دارند."],
     variant: "centerRight",
+  },
+  {
+    image: "/hero/nike-v2k.webp",
+    mobileImage: "/hero/nike-v2k-mobile.webp",
+    mdPosition: "80% center",
+    alt: "کفش اسپرت نقره‌ای پافیکس برتر",
+    title: "زیبایی در جزئیات",
+    subtitle: ["ترکیبی از طراحی دقیق و جزئیاتی که تفاوت را", "رقم می‌زنند."],
+    variant: "centerLeft",
+    lg: { box: "lg:left-[120px] lg:top-[212px]", button: "md:mt-[48px]" },
   },
 ];
 
@@ -67,16 +89,20 @@ export default function Hero() {
           }`}
           aria-hidden={index !== active}
         >
-          <Image
-            src={slide.image}
-            alt={slide.alt}
-            fill
-            sizes="100vw"
-            quality={90}
-            loading={index === 0 ? "eager" : "lazy"}
-            fetchPriority={index === 0 ? "high" : "auto"}
-            className="hero-image object-cover object-[60%_center] lg:object-center"
-          />
+          <picture className="absolute inset-0">
+            <source media="(max-width: 767px)" srcSet={slide.mobileImage} />
+            <Image
+              src={slide.image}
+              alt={slide.alt}
+              fill
+              sizes="100vw"
+              quality={90}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
+              style={{ "--md-pos": slide.mdPosition } as CSSProperties}
+              className="hero-image object-cover object-bottom md:object-[var(--md-pos)] lg:object-center"
+            />
+          </picture>
 
           <div className="relative mx-auto h-full max-w-[1440px]">
             {slide.variant === "feature" ? <Callouts /> : null}
@@ -167,8 +193,8 @@ function SlideContent({
   return (
     <div
       className={`absolute inset-x-3 top-[40px] flex flex-col items-center text-center md:inset-x-5 md:top-[150px] lg:inset-x-auto lg:w-[600px] ${
-        left ? "text-white lg:left-[100px] lg:top-[219px]" : "text-[#111] lg:left-[787px] lg:top-[205px]"
-      }`}
+        left ? "text-white" : "text-[#111]"
+      } ${slide.lg?.box ?? (left ? "lg:left-[100px] lg:top-[219px]" : "lg:left-[787px] lg:top-[205px]")}`}
     >
       <Heading className="text-[22px] font-bold leading-[34px] md:text-[34px] md:leading-[70px] lg:text-[50px]">
         <SplitWords text={slide.title} wordClassName="hero-word" />
@@ -189,7 +215,7 @@ function SlideContent({
       </p>
       <div
         style={{ "--d": "850ms" } as CSSProperties}
-        className={`hero-rise ${left ? "mt-5 md:mt-[44px]" : "mt-5 md:mt-[46.5px]"}`}
+        className={`hero-rise mt-5 ${slide.lg?.button ?? (left ? "md:mt-[44px]" : "md:mt-[46.5px]")}`}
       >
         {button}
       </div>
@@ -208,12 +234,21 @@ function Callouts() {
 }
 
 function MobileCallouts() {
+  // Positions are in % of the 340x441 mobile crop; this layer mirrors that crop's
+  // object-cover / bottom box so the lines stay on the shoe at any phone width.
   return (
-    <div aria-hidden="true" className="text-[14px] font-light leading-[18px] tracking-[0.1px] text-[#F0F1F2] md:hidden">
-      <span className="hero-rise absolute right-[7px] top-[153px]" style={d(1000)}>رویه تمام چرم صادراتی</span>
-      <span className="hero-draw-x absolute left-[241px] top-[177px] h-[17px] w-[76px] origin-right border-b border-r border-[#C5BFBF]" style={d(800)} />
-      <span className="hero-rise absolute left-[13px] top-[365px]" style={d(1200)}>زیره پیو پی وی سی</span>
-      <span className="hero-draw-x absolute left-[120px] top-[373px] h-[15px] w-[67px] origin-left border-b border-l border-[#C5BFBF]" style={d(1000)} />
+    <div
+      aria-hidden="true"
+      className="absolute bottom-0 left-1/2 aspect-[340/441] w-full min-w-[340px] -translate-x-1/2 text-[14px] font-light leading-[18px] tracking-[0.1px] text-[#F0F1F2] md:hidden"
+    >
+      <span className="hero-rise absolute right-[11.8%] top-[38.1%]" style={d(1000)}>رویه تمام چرم صادراتی</span>
+      <span className="hero-draw-y absolute left-[85.3%] top-[42.6%] h-[25.4%] w-px origin-top bg-[#C5BFBF]" style={d(700)} />
+      <span className="hero-draw-x absolute left-[73.5%] top-[68%] h-px w-[11.8%] origin-right bg-[#C5BFBF]" style={d(950)} />
+      <span className="hero-pop absolute left-[calc(73.5%-2.5px)] top-[calc(68%-2px)] size-[5px] rounded-full bg-[#C5BFBF]" style={d(1200)} />
+
+      <span className="hero-pop absolute left-[calc(82.6%-2.5px)] top-[calc(84.4%-2.5px)] size-[5px] rounded-full bg-[#C5BFBF]" style={d(1000)} />
+      <span className="hero-draw-y absolute left-[82.6%] top-[84.4%] h-[7.3%] w-px origin-top bg-[#C5BFBF]" style={d(1150)} />
+      <span className="hero-rise absolute right-[11.8%] top-[92%]" style={d(1300)}>زیره پیو پی وی سی</span>
     </div>
   );
 }

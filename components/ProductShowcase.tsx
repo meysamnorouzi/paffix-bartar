@@ -4,6 +4,9 @@ import { getProductBySlug, type Product } from "@/lib/data";
 import ProductCarousel from "./ProductCarousel";
 
 const showcaseSlugs = [
+  "nike-moto",
+  "hermes",
+  "polo",
   "adidas",
   "nike-dragon",
   "nike-v2k",

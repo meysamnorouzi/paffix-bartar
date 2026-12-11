@@ -72,23 +72,18 @@ export default function ProductCarousel({ products, title, gap = 18 }: ProductCa
         </div>
       ) : null}
 
-      <div className="relative">
+      <div data-reveal="up" className="relative">
         <div
           ref={trackRef}
           onScroll={update}
           style={{ "--gap": `${gap}px` } as React.CSSProperties}
-          className="flex gap-3 md:gap-[var(--gap)] snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex gap-3 md:gap-[var(--gap)] snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {products.map((item, i) => (
-            <div
-              key={item.slug}
-              data-reveal="up"
-              style={{ "--i": Math.min(i, 4) } as React.CSSProperties}
-              className="w-[191px] shrink-0 snap-start md:w-[358px]"
-            >
+          {products.map((item) => (
             <Link
+              key={item.slug}
               href={`/products/${item.slug}`}
-              className="group block pb-[21px] md:pb-0"
+              className="group w-[191px] shrink-0 snap-start pb-[21px] md:w-[358px] md:pb-0"
             >
               <div className="relative h-[345px] overflow-hidden rounded-t-[8px] bg-[#e5e5e5] shadow-[0px_2px_10px_-8px_rgba(12,12,13,0.4)] transition-shadow duration-500 group-hover:shadow-[0_24px_40px_-24px_rgba(24,65,119,0.45)] md:h-auto md:aspect-[358/510] md:rounded-t-[16px] md:shadow-none">
                 <Image
@@ -108,7 +103,6 @@ export default function ProductCarousel({ products, title, gap = 18 }: ProductCa
                 <ChevronLeft className="size-6 transition duration-300 group-hover:-translate-x-1 group-hover:text-[#1c5df7] md:size-[18px]" strokeWidth={1.5} />
               </div>
             </Link>
-            </div>
           ))}
         </div>
 

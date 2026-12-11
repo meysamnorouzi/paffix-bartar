@@ -71,7 +71,7 @@ export default function ContactPage() {
         </nav>
 
         <div className="mt-[23px] grid items-start gap-[34px] md:mt-[55.5px] md:gap-12 lg:grid-cols-[1fr_526px] lg:gap-[133px]">
-          <div className="text-right">
+          <div className="min-w-0 text-right">
             <h1 className="text-[24px] font-medium leading-8 tracking-[0.15px] text-black md:-mt-[8px] md:text-[33px] md:leading-[50px] md:tracking-normal md:text-[#111]" data-reveal="words">
               <SplitWords text="ارتباط با کارخانه" />
             </h1>
